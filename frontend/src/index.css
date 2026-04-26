@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #00152a;
+  --color-primary-container: #102a43;
+  --color-primary-light: #b0c9e8;
+  --color-surface: #f7f9ff;
+  --color-surface-dim: #c1ddfb;
+  --color-surface-container: #e3efff;
+  --color-surface-container-low: #edf4ff;
+  --color-surface-container-high: #d8eaff;
+  --color-on-surface: #001d32;
+  --color-on-surface-variant: #43474d;
+  --color-outline: #74777e;
+  --color-outline-variant: #c3c6ce;
+  --color-border: #d9e2ec;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-warning: #e67e22;
+  --color-warning-bg: #fef3e2;
+  --color-success: #16a34a;
+  --color-success-bg: #ecfdf5;
+  --color-urgent-bg: #fef2f2;
+  --color-urgent-text: #991b1b;
+  --color-attention-bg: #fef3e2;
+  --color-attention-text: #92400e;
+  --color-stable-bg: #ecfdf5;
+  --color-stable-text: #166534;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --shadow-card: 0px 1px 3px rgba(16, 42, 67, 0.06);
+  --shadow-elevated: 0px 4px 12px rgba(16, 42, 67, 0.08);
+  --shadow-modal: 0px 8px 24px rgba(16, 42, 67, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+}

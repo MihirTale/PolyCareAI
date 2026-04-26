@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Patient Detail View - Clinical Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#141d24",
+                        "surface-container-low": "#edf4ff",
+                        "secondary-fixed-dim": "#bec7d1",
+                        "surface-tint": "#49607c",
+                        "inverse-surface": "#16334a",
+                        "outline-variant": "#c3c6ce",
+                        "on-primary-container": "#7a92b0",
+                        "secondary": "#565f68",
+                        "on-tertiary-container": "#8b9094",
+                        "primary-fixed-dim": "#b0c9e8",
+                        "surface": "#f7f9ff",
+                        "surface-container-high": "#d8eaff",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#b0c9e8",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3f4850",
+                        "primary-fixed": "#d1e4ff",
+                        "on-error": "#ffffff",
+                        "tertiary": "#101517",
+                        "surface-dim": "#c1ddfb",
+                        "tertiary-fixed-dim": "#c3c7cb",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "on-surface-variant": "#43474d",
+                        "surface-variant": "#cee5ff",
+                        "on-surface": "#001d32",
+                        "inverse-on-surface": "#e8f2ff",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#f7f9ff",
+                        "on-secondary-container": "#5b646c",
+                        "outline": "#74777e",
+                        "tertiary-container": "#24292c",
+                        "primary": "#00152a",
+                        "surface-container-highest": "#cee5ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#011d35",
+                        "background": "#f7f9ff",
+                        "primary-container": "#102a43",
+                        "on-tertiary-fixed": "#171c1f",
+                        "surface-container": "#e3efff",
+                        "tertiary-fixed": "#dfe3e7",
+                        "on-background": "#001d32",
+                        "secondary-fixed": "#dae3ed",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#43474b",
+                        "on-primary-fixed-variant": "#314863",
+                        "secondary-container": "#d8e1eb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "md": "16px",
+                        "container-margin": "24px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "sm": "8px",
+                        "base": "4px",
+                        "column-gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "helper-text": ["Inter"],
+                        "data-tabular": ["Inter"],
+                        "title-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "helper-text": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "data-tabular": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "display-lg": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#F0F4F8] text-on-background font-body-md min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="bg-white dark:bg-slate-900 shadow-sm docked full-width top border-b border-b border-slate-200 dark:border-slate-800 flex justify-between items-center w-full px-6 py-2 sticky top-0 z-40">
+<div class="flex items-center gap-md">
+<span class="text-xl font-bold text-slate-900 dark:text-slate-50">Clinical Intelligence</span>
+</div>
+<div class="flex items-center gap-sm text-slate-500 dark:text-slate-400">
+<span class="material-symbols-outlined cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors p-sm rounded-full">notifications</span>
+<span class="material-symbols-outlined cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors p-sm rounded-full">help</span>
+<span class="material-symbols-outlined cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors p-sm rounded-full">account_circle</span>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- Main Content Canvas -->
+<main class="flex-1 overflow-y-auto p-container-margin">
+<!-- Patient Header -->
+<div class="mb-lg">
+<div class="flex items-center gap-md mb-xs">
+<h1 class="font-display-lg text-display-lg text-on-surface">James Wilson</h1>
+<span class="bg-error-container text-on-error-container font-label-caps text-label-caps px-sm py-xs rounded-full">URGENT</span>
+</div>
+<div class="flex items-center gap-md text-on-surface-variant font-body-md text-body-md">
+<span>68M</span>
+<span class="w-[4px] h-[4px] bg-outline rounded-full"></span>
+<span>Room B-402</span>
+<span class="w-[4px] h-[4px] bg-outline rounded-full"></span>
+<span>DOB: 04/12/1955</span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<!-- Left Column (Data Canvas) -->
+<div class="lg:col-span-2 flex flex-col gap-lg">
+<!-- Symptoms Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md">
+<h2 class="font-title-sm text-title-sm text-on-surface mb-sm flex items-center gap-xs">
+<span class="material-symbols-outlined text-secondary">symptoms</span>
+                            Presenting Symptoms
+                        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                            Acute onset fever, confusion, increased WBC count. Patient reported feeling generally unwell for 48 hours prior to admission.
+                        </p>
+</div>
+<!-- Lab Results Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="p-md border-b border-outline-variant bg-surface">
+<h2 class="font-title-sm text-title-sm text-on-surface">Recent Lab Results</h2>
+</div>
+<!-- CBC Table -->
+<div class="p-md border-b border-outline-variant">
+<h3 class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Complete Blood Count (CBC)</h3>
+<table class="w-full text-left">
+<thead>
+<tr class="text-on-surface-variant font-data-tabular text-data-tabular border-b border-outline-variant">
+<th class="pb-xs font-normal">Test</th>
+<th class="pb-xs font-normal">Result</th>
+<th class="pb-xs font-normal">Ref Range</th>
+<th class="pb-xs font-normal">Unit</th>
+</tr>
+</thead>
+<tbody class="font-data-tabular text-data-tabular text-on-surface">
+<tr class="border-b border-outline-variant/50">
+<td class="py-sm">WBC</td>
+<td class="py-sm">
+<span class="bg-error-container text-on-error-container px-xs rounded">18.5</span>
+<span class="material-symbols-outlined text-[16px] text-error align-middle">arrow_upward</span>
+</td>
+<td class="py-sm text-on-surface-variant">4.5 - 11.0</td>
+<td class="py-sm text-on-surface-variant">x10^9/L</td>
+</tr>
+<tr class="border-b border-outline-variant/50">
+<td class="py-sm">RBC</td>
+<td class="py-sm">4.2</td>
+<td class="py-sm text-on-surface-variant">4.3 - 5.9</td>
+<td class="py-sm text-on-surface-variant">x10^12/L</td>
+</tr>
+<tr>
+<td class="py-sm">Hemoglobin</td>
+<td class="py-sm">13.1</td>
+<td class="py-sm text-on-surface-variant">13.5 - 17.5</td>
+<td class="py-sm text-on-surface-variant">g/dL</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Urinalysis Table -->
+<div class="p-md">
+<h3 class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Urinalysis</h3>
+<table class="w-full text-left">
+<thead>
+<tr class="text-on-surface-variant font-data-tabular text-data-tabular border-b border-outline-variant">
+<th class="pb-xs font-normal">Test</th>
+<th class="pb-xs font-normal">Result</th>
+<th class="pb-xs font-normal">Ref Range</th>
+<th class="pb-xs font-normal">Unit</th>
+</tr>
+</thead>
+<tbody class="font-data-tabular text-data-tabular text-on-surface">
+<tr class="border-b border-outline-variant/50">
+<td class="py-sm">Nitrites</td>
+<td class="py-sm">
+<span class="bg-error-container text-on-error-container px-xs rounded">Positive</span>
+</td>
+<td class="py-sm text-on-surface-variant">Negative</td>
+<td class="py-sm text-on-surface-variant">-</td>
+</tr>
+<tr class="border-b border-outline-variant/50">
+<td class="py-sm">Leukocyte Esterase</td>
+<td class="py-sm">
+<span class="bg-error-container text-on-error-container px-xs rounded">Large</span>
+</td>
+<td class="py-sm text-on-surface-variant">Negative</td>
+<td class="py-sm text-on-surface-variant">-</td>
+</tr>
+<tr>
+<td class="py-sm">Glucose</td>
+<td class="py-sm">
+<span class="bg-surface-variant text-on-surface px-xs rounded">145</span>
+</td>
+<td class="py-sm text-on-surface-variant">&lt; 130</td>
+<td class="py-sm text-on-surface-variant">mg/dL</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Right Column (AI Insights) -->
+<div>
+<!-- AI Diagnostic Impression Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg shadow-[0px_4px_12px_rgba(16,42,67,0.08)] border-l-[4px] border-l-primary overflow-hidden relative">
+<div class="p-md bg-surface border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-title-sm text-title-sm text-primary flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+                                AI Diagnostic Impression
+                            </h2>
+<div class="bg-primary-fixed text-on-primary-fixed font-label-caps text-label-caps px-sm py-[2px] rounded-full">
+                                HIGH CONFIDENCE
+                            </div>
+</div>
+<div class="p-md flex flex-col gap-md">
+<!-- Likely Issue -->
+<div>
+<h3 class="font-label-caps text-label-caps text-secondary mb-xs uppercase">Primary Hypothesis</h3>
+<p class="font-title-sm text-title-sm text-on-surface">Sepsis secondary to Urinary Tract Infection</p>
+</div>
+<!-- Confidence Meter -->
+<div>
+<div class="flex justify-between items-center mb-xs">
+<span class="font-label-caps text-label-caps text-secondary uppercase">Confidence</span>
+<span class="font-data-tabular text-data-tabular text-on-surface font-bold">89%</span>
+</div>
+<div class="w-full bg-surface-container-high h-[8px] rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 89%;"></div>
+</div>
+</div>
+<!-- Sources -->
+<div>
+<h3 class="font-label-caps text-label-caps text-secondary mb-xs uppercase">Possible Sources</h3>
+<div class="flex gap-sm">
+<span class="bg-surface-container text-on-surface font-body-sm text-body-sm px-sm py-xs rounded border border-outline-variant">Urinary (Primary)</span>
+<span class="bg-surface text-on-surface-variant font-body-sm text-body-sm px-sm py-xs rounded border border-outline-variant">Respiratory (Secondary)</span>
+</div>
+</div>
+<!-- Evidence -->
+<div>
+<h3 class="font-label-caps text-label-caps text-secondary mb-sm uppercase">Key Evidence</h3>
+<ul class="font-body-sm text-body-sm text-on-surface-variant space-y-sm">
+<li class="flex items-start gap-xs">
+<span class="material-symbols-outlined text-[16px] text-error mt-[2px]">error</span>
+<span>Elevated WBC (18.5) suggests severe infection.</span>
+</li>
+<li class="flex items-start gap-xs">
+<span class="material-symbols-outlined text-[16px] text-error mt-[2px]">error</span>
+<span>Nitrites Positive in UA points to bacterial presence.</span>
+</li>
+<li class="flex items-start gap-xs">
+<span class="material-symbols-outlined text-[16px] text-error mt-[2px]">error</span>
+<span>Lactic Acid 3.2 indicates tissue hypoperfusion.</span>
+</li>
+<li class="flex items-start gap-xs">
+<span class="material-symbols-outlined text-[16px] text-secondary mt-[2px]">info</span>
+<span>Clinical presentation (fever, confusion) aligns with systemic response.</span>
+</li>
+</ul>
+</div>
+<!-- Actions -->
+<div class="mt-sm pt-md border-t border-outline-variant flex flex-col gap-sm">
+<button class="w-full bg-primary text-on-primary font-title-sm text-body-sm py-sm px-md rounded shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:bg-primary/90 transition-colors flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">fact_check</span>
+                                    Confirm Sepsis Protocol
+                                </button>
+<button class="w-full bg-transparent text-primary border border-primary font-title-sm text-body-sm py-sm px-md rounded hover:bg-primary-fixed/20 transition-colors">
+                                    Review Alternatives
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

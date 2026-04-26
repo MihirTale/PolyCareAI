@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Clinical Intelligence - Communication &amp; Audit Trail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-secondary-fixed": "#141d24",
+                        "surface-container-low": "#edf4ff",
+                        "secondary-fixed-dim": "#bec7d1",
+                        "surface-tint": "#49607c",
+                        "inverse-surface": "#16334a",
+                        "outline-variant": "#c3c6ce",
+                        "on-primary-container": "#7a92b0",
+                        "secondary": "#565f68",
+                        "on-tertiary-container": "#8b9094",
+                        "primary-fixed-dim": "#b0c9e8",
+                        "surface": "#f7f9ff",
+                        "surface-container-high": "#d8eaff",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#b0c9e8",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3f4850",
+                        "primary-fixed": "#d1e4ff",
+                        "on-error": "#ffffff",
+                        "tertiary": "#101517",
+                        "surface-dim": "#c1ddfb",
+                        "tertiary-fixed-dim": "#c3c7cb",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "on-surface-variant": "#43474d",
+                        "surface-variant": "#cee5ff",
+                        "on-surface": "#001d32",
+                        "inverse-on-surface": "#e8f2ff",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#f7f9ff",
+                        "on-secondary-container": "#5b646c",
+                        "outline": "#74777e",
+                        "tertiary-container": "#24292c",
+                        "primary": "#00152a",
+                        "surface-container-highest": "#cee5ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#011d35",
+                        "background": "#f7f9ff",
+                        "primary-container": "#102a43",
+                        "on-tertiary-fixed": "#171c1f",
+                        "surface-container": "#e3efff",
+                        "tertiary-fixed": "#dfe3e7",
+                        "on-background": "#001d32",
+                        "secondary-fixed": "#dae3ed",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#43474b",
+                        "on-primary-fixed-variant": "#314863",
+                        "secondary-container": "#d8e1eb"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "md": "16px",
+                        "container-margin": "24px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "sm": "8px",
+                        "base": "4px",
+                        "column-gutter": "16px"
+                    },
+                    fontFamily: {
+                        "helper-text": ["Inter"],
+                        "data-tabular": ["Inter"],
+                        "title-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    fontSize: {
+                        "helper-text": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "data-tabular": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "display-lg": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md antialiased">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-lg py-sm sticky top-0 z-40 bg-surface-container-lowest text-on-background font-body-sm tracking-tight docked full-width top border-b border-b border-secondary-container shadow-sm">
+<div class="flex items-center gap-md">
+<span class="text-xl font-bold text-on-background">Clinical Intelligence</span>
+<nav class="hidden md:flex gap-md ml-lg">
+<!-- Hidden on this specific view based on shell relevance rules, but structure kept for consistency -->
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<!-- Search bar on left logic represented here structurally -->
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline text-sm" style="font-variation-settings: 'FILL' 0;">search</span>
+<input class="pl-xl pr-sm py-xs rounded border border-outline-variant bg-surface-container-lowest text-body-sm focus:border-primary focus:ring-2 focus:ring-primary-fixed-dim outline-none w-64" placeholder="Search patient or ID..." type="text"/>
+</div>
+<button aria-label="notifications" class="p-xs rounded-full text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+<button aria-label="help" class="p-xs rounded-full text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help</span>
+</button>
+<button aria-label="account_circle" class="p-xs rounded-full text-secondary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">account_circle</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-full p-md space-y-sm overflow-y-auto w-64 border-r bg-surface-container-low text-on-background font-body-sm font-medium border-r border-secondary-container flat no shadows z-30">
+<div class="mb-lg px-xs">
+<h2 class="text-lg font-black text-on-background">Patient Census</h2>
+<p class="text-secondary font-helper-text">Active AI Monitoring</p>
+</div>
+<button class="w-full mb-md py-sm px-md bg-primary-container text-on-primary font-title-sm rounded shadow-sm hover:bg-primary transition-colors flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 0;">add</span>
+                New Patient
+            </button>
+<nav class="flex-1 space-y-xs">
+<!-- Determining Active Tab: Based on prompt context, this seems to relate to reviewing a specific patient's details or rounds. "Pending review" seems most appropriate for an Audit Trail/Communication view where action is pending. -->
+<a class="flex items-center gap-sm px-md py-sm rounded-md text-secondary hover:text-on-background hover:bg-secondary-fixed/50 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">emergency</span>
+                    Urgent
+                </a>
+<a class="flex items-center gap-sm px-md py-sm rounded-md text-secondary hover:text-on-background hover:bg-secondary-fixed/50 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">coronavirus</span>
+                    Infection suspected
+                </a>
+<a class="flex items-center gap-sm px-md py-sm rounded-md bg-surface-container-lowest text-on-background shadow-sm ring-1 ring-outline-variant transition-all Tactile 1px indentation on press" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">pending_actions</span>
+                    Pending review
+                </a>
+<a class="flex items-center gap-sm px-md py-sm rounded-md text-secondary hover:text-on-background hover:bg-secondary-fixed/50 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">assignment_ind</span>
+                    My Rounds
+                </a>
+<a class="flex items-center gap-sm px-md py-sm rounded-md text-secondary hover:text-on-background hover:bg-secondary-fixed/50 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+                    History
+                </a>
+</nav>
+<div class="mt-auto pt-md border-t border-secondary-container space-y-xs">
+<a class="flex items-center gap-sm px-md py-sm rounded-md text-secondary hover:text-on-background hover:bg-secondary-fixed/50 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+                    Settings
+                </a>
+<a class="flex items-center gap-sm px-md py-sm rounded-md text-secondary hover:text-on-background hover:bg-secondary-fixed/50 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">contact_support</span>
+                    Support
+                </a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 overflow-y-auto p-container-margin bg-background">
+<!-- Breadcrumb / Header Area -->
+<div class="mb-lg">
+<div class="flex items-center text-secondary font-helper-text mb-xs gap-xs">
+<span>Patient Census</span>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span>Pending review</span>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-on-background font-medium">Doe, John (MRN: 849201)</span>
+</div>
+<div class="flex justify-between items-end">
+<h1 class="font-headline-md text-headline-md text-on-background">Clinical Summary &amp; Audit</h1>
+<div class="flex gap-sm">
+<!-- Status Badge -->
+<div class="inline-flex items-center px-sm py-xs rounded bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-sm mr-xs" style="font-variation-settings: 'FILL' 1;">robot_2</span>
+                            AI Assisted
+                        </div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout for Main Content -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+<!-- Communication Panel (Left Side - 8 columns) -->
+<div class="lg:col-span-8 flex flex-col gap-md">
+<!-- Insight Card Wrapper -->
+<div class="bg-surface-container-lowest rounded-xl border border-secondary-container shadow-[0px_4px_12px_rgba(16,42,67,0.08)] overflow-hidden relative flex flex-col h-full">
+<!-- Left Accent Border -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<!-- Tabs Header -->
+<div class="flex border-b border-secondary-container px-lg pt-sm bg-surface-container/30">
+<button class="px-md py-sm font-title-sm text-body-sm text-on-background border-b-2 border-primary -mb-[1px] flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">person_edit</span>
+                                Resident Message
+                            </button>
+<button class="px-md py-sm font-title-sm text-body-sm text-secondary hover:text-on-surface-variant transition-colors flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 0;">medical_information</span>
+                                Attending Summary
+                            </button>
+</div>
+<!-- Content Area -->
+<div class="p-lg flex-1 flex flex-col gap-md">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-caps text-label-caps text-secondary uppercase">Drafted by AI Assistant</span>
+</div>
+<div class="font-helper-text text-helper-text text-on-tertiary-container bg-surface-container px-sm py-xs rounded">
+                                    Confidence: 94%
+                                </div>
+</div>
+<!-- Editable Text Area -->
+<div class="flex-1 relative group">
+<textarea class="w-full h-full min-h-[300px] p-md rounded border border-outline-variant bg-surface-bright text-on-background font-body-md text-body-md focus:border-primary focus:ring-2 focus:ring-primary-fixed-dim outline-none resize-none transition-all leading-relaxed" placeholder="Clinical summary will appear here...">Patient presented with acute lower right quadrant abdominal pain, nausea, and low-grade fever. 
+
+Labs (14:02) indicate elevated WBC (14.2) and CRP. 
+Ultrasound results (pending formal read, AI preliminary analysis complete 14:06) highly suggestive of acute appendicitis with localized fluid collection. No clear signs of perforation.
+
+Recommendation: Surgical consult warranted. NPO, start broad-spectrum IV antibiotics, maintenance IV fluids.</textarea>
+<!-- Floating Action inside Textarea context -->
+<button class="absolute top-sm right-sm p-xs bg-surface-container-lowest border border-outline-variant rounded shadow-sm text-secondary hover:text-primary transition-colors opacity-0 group-hover:opacity-100" title="Regenerate Section">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 0;">refresh</span>
+</button>
+</div>
+</div>
+<!-- Action Footer -->
+<div class="p-md bg-surface-container/50 border-t border-secondary-container flex justify-end gap-md">
+<button class="px-lg py-sm rounded border border-primary text-primary font-title-sm text-body-sm hover:bg-primary-fixed/30 transition-colors flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 0;">escalator_warning</span>
+                                Escalate to Attending
+                            </button>
+<!-- Clinical Action Button with tactile glow -->
+<button class="px-lg py-sm rounded bg-primary text-on-primary font-title-sm text-body-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:bg-inverse-surface transition-all flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">send</span>
+                                Approve &amp; Send to Resident
+                            </button>
+</div>
+</div>
+</div>
+<!-- Audit Trail Panel (Right Side - 4 columns) -->
+<div class="lg:col-span-4 flex flex-col gap-md">
+<!-- Timeline Card -->
+<div class="bg-surface-container-lowest rounded border border-secondary-container h-full flex flex-col">
+<div class="p-md border-b border-secondary-container flex items-center justify-between bg-surface-container/20">
+<h3 class="font-title-sm text-title-sm text-on-background flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 0;">history_toggle_off</span>
+                                Audit Trail
+                            </h3>
+<button aria-label="Filter timeline" class="text-secondary hover:text-primary transition-colors p-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 0;">filter_list</span>
+</button>
+</div>
+<div class="p-md flex-1 overflow-y-auto">
+<!-- Vertical Timeline -->
+<div class="relative border-l-2 border-surface-variant ml-sm space-y-lg py-sm">
+<!-- Event 1 -->
+<div class="relative pl-lg">
+<div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-surface-container-lowest border-2 border-outline-variant flex items-center justify-center">
+<div class="w-1.5 h-1.5 rounded-full bg-outline-variant"></div>
+</div>
+<div class="flex flex-col gap-xs">
+<div class="font-data-tabular text-data-tabular text-secondary">14:02</div>
+<div class="bg-surface-bright p-sm rounded border border-secondary-container font-body-sm text-body-sm text-on-surface flex items-start gap-sm">
+<span class="material-symbols-outlined text-secondary text-sm mt-0.5" style="font-variation-settings: 'FILL' 0;">science</span>
+<div>Lab results received from LabCorp</div>
+</div>
+</div>
+</div>
+<!-- Event 2 -->
+<div class="relative pl-lg">
+<div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-surface-container-lowest border-2 border-primary-fixed flex items-center justify-center">
+<div class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></div>
+</div>
+<div class="flex flex-col gap-xs">
+<div class="font-data-tabular text-data-tabular text-secondary">14:05</div>
+<div class="bg-primary-fixed/20 p-sm rounded border border-primary-fixed/50 font-body-sm text-body-sm text-on-surface flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">memory</span>
+<div>AI processing initiated</div>
+</div>
+</div>
+</div>
+<!-- Event 3 -->
+<div class="relative pl-lg">
+<div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-surface-container-lowest border-2 border-primary flex items-center justify-center shadow-[0_0_8px_rgba(0,21,42,0.2)]">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<div class="flex flex-col gap-xs">
+<div class="font-data-tabular text-data-tabular text-secondary">14:06</div>
+<div class="bg-surface-bright p-sm rounded border border-secondary-container font-body-sm text-body-sm text-on-surface flex items-start gap-sm relative overflow-hidden">
+<!-- Subtle left border accent for AI insights -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<span class="material-symbols-outlined text-primary text-sm mt-0.5 ml-xs" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<div>Multi-agent reasoning complete. Draft summary generated.</div>
+</div>
+</div>
+</div>
+<!-- Event 4 -->
+<div class="relative pl-lg">
+<div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-surface-container-lowest border-2 border-surface-tint flex items-center justify-center">
+<div class="w-1.5 h-1.5 rounded-full bg-surface-tint"></div>
+</div>
+<div class="flex flex-col gap-xs">
+<div class="font-data-tabular text-data-tabular text-on-surface-variant font-medium">14:08</div>
+<div class="bg-surface-container p-sm rounded border border-secondary-container font-body-sm text-body-sm text-on-surface flex items-start gap-sm">
+<span class="material-symbols-outlined text-surface-tint text-sm mt-0.5" style="font-variation-settings: 'FILL' 0;">visibility</span>
+<div><span class="font-medium">Dr. Aris (Resident)</span> viewed details</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-background dark:bg-slate-900" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Clinical Intelligence - Patient Census</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#141d24",
+                        "surface-container-low": "#edf4ff",
+                        "secondary-fixed-dim": "#bec7d1",
+                        "surface-tint": "#49607c",
+                        "inverse-surface": "#16334a",
+                        "outline-variant": "#c3c6ce",
+                        "on-primary-container": "#7a92b0",
+                        "secondary": "#565f68",
+                        "on-tertiary-container": "#8b9094",
+                        "primary-fixed-dim": "#b0c9e8",
+                        "surface": "#f7f9ff",
+                        "surface-container-high": "#d8eaff",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#b0c9e8",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3f4850",
+                        "primary-fixed": "#d1e4ff",
+                        "on-error": "#ffffff",
+                        "tertiary": "#101517",
+                        "surface-dim": "#c1ddfb",
+                        "tertiary-fixed-dim": "#c3c7cb",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "on-surface-variant": "#43474d",
+                        "surface-variant": "#cee5ff",
+                        "on-surface": "#001d32",
+                        "inverse-on-surface": "#e8f2ff",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#f7f9ff",
+                        "on-secondary-container": "#5b646c",
+                        "outline": "#74777e",
+                        "tertiary-container": "#24292c",
+                        "primary": "#00152a",
+                        "surface-container-highest": "#cee5ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#011d35",
+                        "background": "#f7f9ff",
+                        "primary-container": "#102a43",
+                        "on-tertiary-fixed": "#171c1f",
+                        "surface-container": "#e3efff",
+                        "tertiary-fixed": "#dfe3e7",
+                        "on-background": "#001d32",
+                        "secondary-fixed": "#dae3ed",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#43474b",
+                        "on-primary-fixed-variant": "#314863",
+                        "secondary-container": "#d8e1eb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "md": "16px",
+                        "container-margin": "24px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "sm": "8px",
+                        "base": "4px",
+                        "column-gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "helper-text": ["Inter"],
+                        "data-tabular": ["Inter"],
+                        "title-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "helper-text": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "data-tabular": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "display-lg": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full flex overflow-hidden font-body-md text-on-background bg-background">
+<!-- SideNavBar Component -->
+<aside class="hidden md:flex flex-col h-screen w-64 border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2 overflow-y-auto">
+<div class="mb-6 px-2">
+<h1 class="text-lg font-black text-slate-900 dark:text-slate-50">Clinical Intelligence</h1>
+<h2 class="font-title-sm text-title-sm text-slate-900 mt-4">Patient Census</h2>
+<p class="font-helper-text text-helper-text text-secondary mt-1">Active AI Monitoring</p>
+</div>
+<button class="w-full mb-4 px-4 py-2 bg-primary-container text-on-primary rounded-lg font-body-sm text-body-sm flex items-center justify-center gap-2 hover:bg-inverse-surface transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">add</span>
+            New Patient
+        </button>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm rounded-md ring-1 ring-slate-200 dark:ring-slate-700 font-sans text-sm font-medium" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">emergency</span>
+                Urgent
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all rounded-md font-sans text-sm font-medium" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">coronavirus</span>
+                Infection suspected
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all rounded-md font-sans text-sm font-medium" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">pending_actions</span>
+                Pending review
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all rounded-md font-sans text-sm font-medium" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">assignment_ind</span>
+                My Rounds
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all rounded-md font-sans text-sm font-medium" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+                History
+            </a>
+</nav>
+<div class="mt-auto pt-4 border-t border-slate-200 dark:border-slate-800 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all rounded-md font-sans text-sm font-medium" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+                Settings
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all rounded-md font-sans text-sm font-medium" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">contact_support</span>
+                Support
+            </a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col min-w-0 bg-background">
+<!-- TopAppBar Component -->
+<header class="flex justify-between items-center w-full px-6 py-2 sticky top-0 z-40 bg-white dark:bg-slate-900 shadow-sm border-b border-slate-200 dark:border-slate-800 font-sans antialiased text-sm tracking-tight text-slate-900 dark:text-slate-50">
+<div class="flex-1 flex items-center gap-4">
+<div class="md:hidden text-xl font-bold text-slate-900 dark:text-slate-50">Clinical Intelligence</div>
+<div class="relative w-full max-w-md hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style="font-variation-settings: 'FILL' 0;">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Search patients, rooms, or IDs..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+<button class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help</span>
+</button>
+<button class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Dashboard Content -->
+<main class="flex-1 flex overflow-hidden">
+<!-- Patient List Panel -->
+<div class="w-full md:w-80 lg:w-96 flex flex-col border-r border-slate-200 bg-surface-container-lowest h-full">
+<!-- Filters -->
+<div class="p-4 border-b border-outline-variant bg-surface">
+<div class="md:hidden relative w-full mb-4">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style="font-variation-settings: 'FILL' 0;">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-white border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface" placeholder="Search..." type="text"/>
+</div>
+<div class="flex flex-wrap gap-2">
+<button class="px-3 py-1 bg-error-container text-on-error-container rounded-full font-label-caps text-label-caps border border-error/20 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-error"></span> Urgent
+                        </button>
+<button class="px-3 py-1 bg-surface-variant text-on-surface-variant rounded-full font-label-caps text-label-caps border border-outline-variant hover:bg-surface-container-highest transition-colors">
+                            Infection suspected
+                        </button>
+<button class="px-3 py-1 bg-surface-variant text-on-surface-variant rounded-full font-label-caps text-label-caps border border-outline-variant hover:bg-surface-container-highest transition-colors">
+                            Pending review
+                        </button>
+</div>
+</div>
+<!-- List -->
+<div class="flex-1 overflow-y-auto">
+<!-- Patient Item: Urgent -->
+<div class="p-4 border-b border-outline-variant hover:bg-surface-container-low cursor-pointer transition-colors relative bg-white">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-error"></div>
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface">James Wilson</h3>
+<span class="font-helper-text text-helper-text text-secondary">14:20</span>
+</div>
+<div class="flex items-center gap-2 mb-2 font-body-sm text-body-sm text-on-surface-variant">
+<span>68M</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>Room B-402</span>
+</div>
+<div class="inline-flex items-center px-2 py-1 bg-error/10 text-error rounded font-label-caps text-[10px] tracking-wider uppercase font-bold">
+                            Urgent
+                        </div>
+</div>
+<!-- Patient Item: Needs Attention -->
+<div class="p-4 border-b border-outline-variant hover:bg-surface-container-low cursor-pointer transition-colors relative bg-white">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-amber-500"></div>
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface">Maria Garcia</h3>
+<span class="font-helper-text text-helper-text text-secondary">13:45</span>
+</div>
+<div class="flex items-center gap-2 mb-2 font-body-sm text-body-sm text-on-surface-variant">
+<span>52F</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>Room A-110</span>
+</div>
+<div class="inline-flex items-center px-2 py-1 bg-amber-500/10 text-amber-700 rounded font-label-caps text-[10px] tracking-wider uppercase font-bold">
+                            Needs Attention
+                        </div>
+</div>
+<!-- Patient Item: Stable -->
+<div class="p-4 border-b border-outline-variant hover:bg-surface-container-low cursor-pointer transition-colors bg-white">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface">Robert Chen</h3>
+<span class="font-helper-text text-helper-text text-secondary">09:15</span>
+</div>
+<div class="flex items-center gap-2 mb-2 font-body-sm text-body-sm text-on-surface-variant">
+<span>41M</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>Room C-205</span>
+</div>
+<div class="inline-flex items-center px-2 py-1 bg-surface-variant text-on-surface-variant rounded font-label-caps text-[10px] tracking-wider uppercase font-bold">
+                            Stable
+                        </div>
+</div>
+<!-- Patient Item: Stable -->
+<div class="p-4 border-b border-outline-variant hover:bg-surface-container-low cursor-pointer transition-colors bg-white">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface">Sarah Jenkins</h3>
+<span class="font-helper-text text-helper-text text-secondary">08:30</span>
+</div>
+<div class="flex items-center gap-2 mb-2 font-body-sm text-body-sm text-on-surface-variant">
+<span>29F</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>Room B-405</span>
+</div>
+<div class="inline-flex items-center px-2 py-1 bg-surface-variant text-on-surface-variant rounded font-label-caps text-[10px] tracking-wider uppercase font-bold">
+                            Stable
+                        </div>
+</div>
+</div>
+</div>
+<!-- Detail View / Empty State -->
+<div class="hidden md:flex flex-1 flex-col bg-background p-lg overflow-y-auto">
+<div class="max-w-4xl w-full mx-auto space-y-6">
+<!-- Overview Header -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-2">Census Overview</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Currently monitoring 42 patients across 3 wards.</p>
+</div>
+<div class="text-right">
+<p class="font-helper-text text-helper-text text-secondary mb-1">Last AI Scan</p>
+<p class="font-data-tabular text-data-tabular text-on-surface">Just now</p>
+</div>
+</div>
+<!-- KPI Bento Grid -->
+<div class="grid grid-cols-3 gap-md">
+<div class="bg-white rounded-xl border border-outline-variant p-6 shadow-[0px_4px_12px_rgba(16,42,67,0.02)]">
+<div class="flex items-center gap-2 mb-4 text-error">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">emergency</span>
+<h3 class="font-title-sm text-title-sm">Urgent Review</h3>
+</div>
+<div class="font-display-lg text-display-lg text-on-surface">4</div>
+<p class="font-helper-text text-helper-text text-error mt-2">↑ 2 since last shift</p>
+</div>
+<div class="bg-white rounded-xl border border-outline-variant p-6 shadow-[0px_4px_12px_rgba(16,42,67,0.02)]">
+<div class="flex items-center gap-2 mb-4 text-amber-600">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">warning</span>
+<h3 class="font-title-sm text-title-sm">Abnormal Labs</h3>
+</div>
+<div class="font-display-lg text-display-lg text-on-surface">12</div>
+<p class="font-helper-text text-helper-text text-secondary mt-2">Pending physician review</p>
+</div>
+<div class="bg-white rounded-xl border border-outline-variant p-6 shadow-[0px_4px_12px_rgba(16,42,67,0.02)]">
+<div class="flex items-center gap-2 mb-4 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<h3 class="font-title-sm text-title-sm">Stable</h3>
+</div>
+<div class="font-display-lg text-display-lg text-on-surface">26</div>
+<p class="font-helper-text text-helper-text text-secondary mt-2">Routine monitoring</p>
+</div>
+</div>
+<!-- AI Insights Section -->
+<h3 class="font-title-sm text-title-sm text-on-surface mt-8 mb-4">Latest AI Insights</h3>
+<div class="space-y-4">
+<!-- Insight Card -->
+<div class="bg-white rounded-lg border border-outline-variant p-5 shadow-[0px_4px_12px_rgba(16,42,67,0.08)] relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">tips_and_updates</span>
+<span class="font-title-sm text-title-sm text-on-surface">Sepsis Risk Elevated</span>
+</div>
+<span class="px-2 py-1 bg-primary/10 text-primary rounded font-label-caps text-label-caps">92% CONFIDENCE</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">
+                                Patient James Wilson (B-402) shows a trend of increasing lactate levels combined with mild hypotension over the last 4 hours.
+                            </p>
+<div class="flex gap-3">
+<button class="px-4 py-2 bg-primary text-on-primary rounded font-body-sm text-body-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">Review Chart</button>
+<button class="px-4 py-2 border border-primary text-primary rounded font-body-sm text-body-sm hover:bg-primary/5 transition-colors">Dismiss</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
