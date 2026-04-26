@@ -21,6 +21,12 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
+  FileCheck,
+  Copy,
+  Download,
+  AlertTriangle,
+  CheckCircle,
+  Scale,
 } from 'lucide-react';
 import StatusBadge from '../components/StatusBadge';
 import LabTable from '../components/LabTable';
@@ -39,6 +45,14 @@ export default function PatientDetail() {
   const [residentMsg, setResidentMsg] = useState('');
   const [attendingMsg, setAttendingMsg] = useState('');
   const [activeSection, setActiveSection] = useState('overview');
+  const [claimText, setClaimText] = useState('');
+  const [claimGenerated, setClaimGenerated] = useState(false);
+  const [appealText, setAppealText] = useState('');
+  const [appealGenerated, setAppealGenerated] = useState(false);
+  const [appealCopied, setAppealCopied] = useState(false);
+  const [claimCopied, setClaimCopied] = useState(false);
+  const [claimStep, setClaimStep] = useState('coverage'); // coverage -> claim -> denied -> appeal
+  const [appealHistory, setAppealHistory] = useState([]);
 
   useEffect(() => {
     (async () => {
@@ -97,9 +111,188 @@ export default function PatientDetail() {
     { id: 'history', label: 'History' },
     { id: 'medications', label: 'Medications' },
     { id: 'communication', label: 'Communication' },
+    { id: 'appeal', label: 'Claim Appeal' },
     { id: 'nextsteps', label: 'Next Steps' },
     { id: 'agents', label: 'Multi-Agent Panel' },
   ];
+
+  // Build coverage items from diagnostics, medications, and labs
+  const coverageItems = [
+    ...medications.map((m) => ({
+      item: m.name,
+      type: 'Medication',
+      cost: m.providers?.[0]?.price || null,
+      category: m.category || 'Prescription',
+      covered: Math.random() > 0.3, // Simulated coverage status
+    })),
+    ...(labDisc.recommended_tests || []).map((t) => ({
+      item: t,
+      type: 'Lab Test',
+      cost: Math.round(50 + Math.random() * 300),
+      category: 'Diagnostic',
+      covered: Math.random() > 0.4,
+    })),
+    ...(guidance.next_steps || []).filter((s) => s.category === 'Imaging' || s.category === 'Procedure').map((s) => ({
+      item: s.description,
+      type: s.category,
+      cost: Math.round(200 + Math.random() * 2000),
+      category: s.category,
+      covered: Math.random() > 0.5,
+    })),
+  ];
+
+  const coveredItems = coverageItems.filter((c) => c.covered);
+  const uncoveredItems = coverageItems.filter((c) => !c.covered);
+  const totalCovered = coveredItems.reduce((s, c) => s + (c.cost || 0), 0);
+  const totalUncovered = uncoveredItems.reduce((s, c) => s + (c.cost || 0), 0);
+
+  const generateInsuranceClaim = () => {
+    const condition = primaryCondition?.condition || 'the diagnosed condition';
+    const riskLevel = risk.urgency || 'elevated';
+    const labEvidence = labs
+      .filter((l) => l.flag === 'abnormal' || l.flag === 'critical')
+      .map((l) => `${l.test_name}: ${l.value} ${l.unit} (ref: ${l.reference_range}, flagged ${l.flag})`)
+      .join('\n    - ');
+    const nextSteps = (guidance.next_steps || [])
+      .slice(0, 5)
+      .map((s) => `${s.category}: ${s.description}`)
+      .join('\n    - ');
+    const medList = medications
+      .map((m) => `${m.name} (${m.category}) — $${m.providers?.[0]?.price?.toFixed(2) || 'N/A'}`)
+      .join('\n    - ');
+
+    const claim = `INSURANCE CLAIM SUBMISSION — ${patient.name}
+Claim ID: CLM-${Date.now().toString(36).toUpperCase()}
+Date: ${new Date().toLocaleDateString()}
+Patient: ${patient.name} | ${patient.age}${patient.gender} | Room ${patient.room}
+Primary Diagnosis: ${condition}
+Risk Classification: ${riskLevel.toUpperCase()}
+
+SECTION 1: CLINICAL SUMMARY
+${patient.symptoms}
+
+SECTION 2: LABORATORY FINDINGS
+    - ${labEvidence || 'See attached lab report.'}
+
+SECTION 3: PRESCRIBED TREATMENTS & MEDICATIONS
+    - ${medList || 'No medications currently suggested.'}
+
+SECTION 4: RECOMMENDED DIAGNOSTIC PROCEDURES
+    - ${nextSteps || 'See attached clinical guidance.'}
+
+SECTION 5: ESTIMATED COSTS
+  Covered services:     $${totalCovered.toFixed(2)}
+  Uncovered/Pending:    $${totalUncovered.toFixed(2)}
+  Total estimated:      $${(totalCovered + totalUncovered).toFixed(2)}
+
+SECTION 6: MEDICAL NECESSITY JUSTIFICATION
+The above services are medically necessary for the diagnosis and treatment of ${condition}. The patient presents with ${riskLevel} risk classification based on clinical assessment. Delayed treatment poses significant risk of adverse outcomes.
+
+Submitted by:
+[Treating Physician Name]
+[Facility Name]
+[NPI Number]
+
+---
+Generated with PolyCare.ai clinical decision support.`;
+
+    setClaimText(claim);
+    setClaimGenerated(true);
+    setClaimStep('claim');
+  };
+
+  const simulateDenial = () => {
+    setClaimStep('denied');
+  };
+
+  const generateAppealLetter = () => {
+    const condition = primaryCondition?.condition || 'the diagnosed condition';
+    const labEvidence = labs
+      .filter((l) => l.flag === 'abnormal' || l.flag === 'critical')
+      .map((l) => `${l.test_name}: ${l.value} ${l.unit} (ref: ${l.reference_range}, flagged ${l.flag})`)
+      .join('\n    - ');
+    const riskLevel = risk.urgency || 'elevated';
+    const nextSteps = (guidance.next_steps || [])
+      .slice(0, 3)
+      .map((s) => `${s.category}: ${s.description}`)
+      .join('\n    - ');
+    const citations = (diff.conditions || [])
+      .flatMap((c) => c.citations || [])
+      .filter(Boolean)
+      .slice(0, 5)
+      .join('\n    - ');
+
+    const letter = `INSURANCE CLAIM APPEAL — ${patient.name}
+Appeal ID: APL-${Date.now().toString(36).toUpperCase()}
+Date: ${new Date().toLocaleDateString()}
+Patient: ${patient.name} | ${patient.age}${patient.gender} | Room ${patient.room}
+Primary Diagnosis: ${condition}
+Risk Classification: ${riskLevel.toUpperCase()}
+Original Claim: ${claimText.match(/Claim ID: ([\w-]+)/)?.[1] || 'N/A'}
+
+To Whom It May Concern,
+
+I am writing to formally appeal the denial of coverage for ${patient.name} regarding treatment for ${condition}. This appeal is supported by comprehensive clinical evidence compiled through our multi-agent AI diagnostic pipeline.
+
+DENIAL REASON ANALYSIS:
+The original claim was likely denied due to insufficient documentation of medical necessity and/or missing clinical evidence linking the requested services to the patient's diagnosis. This appeal addresses each potential denial reason below.
+
+1. MEDICAL NECESSITY — CLINICAL PRESENTATION
+${patient.symptoms}
+The above symptoms, combined with a ${riskLevel.toUpperCase()} risk classification, establish clear medical necessity for the requested services.
+
+2. CLINICAL EVIDENCE — LABORATORY FINDINGS
+The following abnormal laboratory values directly support the diagnosis:
+    - ${labEvidence || 'See attached lab report for full results.'}
+These values are outside normal reference ranges and are clinically significant indicators of ${condition}.
+
+3. RISK ASSESSMENT & URGENCY
+Our clinical risk assessment classifies this case as ${riskLevel.toUpperCase()} priority.
+${risk.summary || 'Immediate intervention is recommended to prevent clinical deterioration.'}
+Delayed treatment significantly increases the risk of adverse patient outcomes.
+
+4. TREATMENT PLAN — ADDRESSING COVERAGE GAPS
+The following services were denied but are medically necessary:
+${uncoveredItems.map((u) => `    - ${u.item} (${u.type}) — Est. $${u.cost?.toFixed(2) || 'N/A'}`).join('\n') || '    - All requested services require coverage review.'}
+
+5. SUPPORTING MEDICAL LITERATURE
+    - ${citations || 'Citations available upon request from treating physician.'}
+
+6. POLICY CROSS-REFERENCE
+The requested services fall within standard coverage criteria for ${condition} as defined by:
+    - AMA CPT coding guidelines for diagnostic procedures
+    - CMS National Coverage Determination (NCD) criteria
+    - Peer-reviewed clinical practice guidelines (see citations above)
+
+7. CONCLUSION
+The clinical evidence clearly demonstrates that all requested services meet medical necessity criteria. We respectfully request an expedited review and reversal of the denial.
+
+Sincerely,
+[Treating Physician Name]
+[Facility Name]
+[Contact Information]
+
+---
+This appeal was generated with AI-assisted clinical decision support (PolyCare.ai).
+All clinical findings require verification by the treating physician before submission.`;
+
+    setAppealText(letter);
+    setAppealGenerated(true);
+    setClaimStep('appeal');
+
+    // Add to appeal history
+    setAppealHistory((prev) => [
+      {
+        id: `APL-${Date.now().toString(36).toUpperCase()}`,
+        date: new Date().toLocaleDateString(),
+        status: 'Submitted',
+        condition: condition,
+        coveredAmount: totalCovered,
+        disputedAmount: totalUncovered,
+      },
+      ...prev,
+    ]);
+  };
 
   const AGENT_DATA_MAP = {
     'Lab Parser Agent': a.lab_parser,
@@ -460,6 +653,403 @@ export default function PatientDetail() {
                   <p className="text-xs text-attention-text leading-relaxed">
                     ⚠️ Medication suggestions are AI-generated decision support only. All prescriptions must be written and verified by the treating clinician. Prices shown are estimates and may vary.
                   </p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* INSURANCE CLAIM & APPEAL */}
+        {activeSection === 'appeal' && (
+          <div className="space-y-6">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-on-surface flex items-center gap-2">
+                  <Scale size={20} className="text-primary-container" />
+                  Insurance Claims & Appeals
+                </h2>
+                <p className="text-sm text-on-surface-variant">
+                  Review coverage, submit claims, and generate appeals with AI-backed clinical evidence.
+                </p>
+              </div>
+            </div>
+
+            {/* Step indicator */}
+            <div className="flex items-center gap-2 text-xs">
+              {[
+                { key: 'coverage', label: 'Coverage Review' },
+                { key: 'claim', label: 'Submit Claim' },
+                { key: 'denied', label: 'Denial Analysis' },
+                { key: 'appeal', label: 'Appeal' },
+              ].map((step, i, arr) => (
+                <div key={step.key} className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      if (step.key === 'coverage') setClaimStep('coverage');
+                      else if (step.key === 'claim' && claimGenerated) setClaimStep('claim');
+                      else if (step.key === 'denied' && claimGenerated) setClaimStep('denied');
+                      else if (step.key === 'appeal' && appealGenerated) setClaimStep('appeal');
+                    }}
+                    className={`px-3 py-1.5 rounded-full font-medium transition-colors ${
+                      claimStep === step.key
+                        ? 'bg-primary-container text-white'
+                        : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
+                    }`}
+                  >
+                    {i + 1}. {step.label}
+                  </button>
+                  {i < arr.length - 1 && <ChevronRight size={14} className="text-outline" />}
+                </div>
+              ))}
+            </div>
+
+            {/* ===== STEP 1: COVERAGE REVIEW ===== */}
+            {claimStep === 'coverage' && (
+              <div className="space-y-4">
+                {/* Cost Summary Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="bg-white rounded-lg border border-green-200 p-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <CheckCircle size={14} className="text-green-600" />
+                      <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Covered</span>
+                    </div>
+                    <p className="text-2xl font-bold text-green-700">${totalCovered.toFixed(2)}</p>
+                    <p className="text-xs text-on-surface-variant mt-1">{coveredItems.length} items covered by plan</p>
+                  </div>
+                  <div className="bg-white rounded-lg border border-red-200 p-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <AlertTriangle size={14} className="text-red-500" />
+                      <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Not Covered / Pending</span>
+                    </div>
+                    <p className="text-2xl font-bold text-red-600">${totalUncovered.toFixed(2)}</p>
+                    <p className="text-xs text-on-surface-variant mt-1">{uncoveredItems.length} items need review</p>
+                  </div>
+                  <div className="bg-white rounded-lg border border-border p-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <DollarSign size={14} className="text-primary-container" />
+                      <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Total Estimated</span>
+                    </div>
+                    <p className="text-2xl font-bold text-on-surface">${(totalCovered + totalUncovered).toFixed(2)}</p>
+                    <p className="text-xs text-on-surface-variant mt-1">{coverageItems.length} diagnostic items total</p>
+                  </div>
+                </div>
+
+                {/* Covered Items Table */}
+                {coveredItems.length > 0 && (
+                  <div className="bg-white rounded-lg border border-border overflow-hidden">
+                    <div className="px-5 py-3 border-b border-border bg-green-50">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle size={14} className="text-green-600" />
+                        <span className="text-xs font-bold text-green-800 uppercase tracking-wider">Covered by Insurance</span>
+                      </div>
+                    </div>
+                    <div className="divide-y divide-border">
+                      {coveredItems.map((item, i) => (
+                        <div key={i} className="flex items-center justify-between px-5 py-3">
+                          <div>
+                            <p className="text-sm font-medium text-on-surface">{item.item}</p>
+                            <p className="text-xs text-on-surface-variant">{item.type} · {item.category}</p>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-sm font-bold text-green-700">${item.cost?.toFixed(2) || 'N/A'}</span>
+                            <span className="px-2 py-0.5 text-[10px] font-bold bg-green-100 text-green-700 rounded">COVERED</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Uncovered Items Table */}
+                {uncoveredItems.length > 0 && (
+                  <div className="bg-white rounded-lg border border-border overflow-hidden">
+                    <div className="px-5 py-3 border-b border-border bg-red-50">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle size={14} className="text-red-500" />
+                        <span className="text-xs font-bold text-red-800 uppercase tracking-wider">Not Covered / Requires Authorization</span>
+                      </div>
+                    </div>
+                    <div className="divide-y divide-border">
+                      {uncoveredItems.map((item, i) => (
+                        <div key={i} className="flex items-center justify-between px-5 py-3">
+                          <div>
+                            <p className="text-sm font-medium text-on-surface">{item.item}</p>
+                            <p className="text-xs text-on-surface-variant">{item.type} · {item.category}</p>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-sm font-bold text-red-600">${item.cost?.toFixed(2) || 'N/A'}</span>
+                            <span className="px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded">NOT COVERED</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {coverageItems.length === 0 && (
+                  <div className="text-center py-12 text-sm text-on-surface-variant">
+                    No diagnostic items found. Run analysis first to generate coverage review.
+                  </div>
+                )}
+
+                {/* Generate Claim Button */}
+                <div className="flex justify-center pt-2">
+                  <button
+                    onClick={generateInsuranceClaim}
+                    className="flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-primary-container rounded-lg hover:bg-primary transition-colors shadow-md"
+                  >
+                    <FileCheck size={16} />
+                    Generate Insurance Claim
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ===== STEP 2: CLAIM GENERATED ===== */}
+            {claimStep === 'claim' && claimGenerated && (
+              <div className="space-y-4">
+                <div className="bg-white rounded-lg border border-border overflow-hidden">
+                  <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-surface-container-low">
+                    <div className="flex items-center gap-2">
+                      <FileCheck size={14} className="text-primary-container" />
+                      <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                        Insurance Claim Generated
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(claimText);
+                          setClaimCopied(true);
+                          setTimeout(() => setClaimCopied(false), 2000);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-on-surface-variant border border-border rounded-lg hover:bg-white transition-colors"
+                      >
+                        <Copy size={12} />
+                        {claimCopied ? 'Copied!' : 'Copy'}
+                      </button>
+                      <button
+                        onClick={() => {
+                          const blob = new Blob([claimText], { type: 'text/plain' });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = `claim-${patient.name.replace(/\s+/g, '-').toLowerCase()}.txt`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-primary-container rounded-lg hover:bg-primary transition-colors"
+                      >
+                        <Download size={12} />
+                        Download
+                      </button>
+                    </div>
+                  </div>
+                  <div className="p-5">
+                    <textarea
+                      value={claimText}
+                      onChange={(e) => setClaimText(e.target.value)}
+                      rows={22}
+                      className="w-full border border-border rounded-lg px-4 py-3 text-sm leading-relaxed text-on-surface font-mono outline-none focus:border-primary-container resize-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-center gap-4 pt-2">
+                  <button
+                    onClick={() => setClaimStep('coverage')}
+                    className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-on-surface-variant border border-border rounded-lg hover:bg-surface-container-low"
+                  >
+                    <ArrowLeft size={15} />
+                    Back to Coverage
+                  </button>
+                  <button
+                    onClick={simulateDenial}
+                    className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors"
+                  >
+                    <AlertTriangle size={15} />
+                    Claim Denied? Analyze & Appeal
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ===== STEP 3: DENIAL ANALYSIS ===== */}
+            {claimStep === 'denied' && (
+              <div className="space-y-4">
+                {/* Denial banner */}
+                <div className="bg-red-50 border border-red-200 rounded-lg p-5">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle size={20} className="text-red-600 mt-0.5 shrink-0" />
+                    <div>
+                      <p className="text-sm font-bold text-red-900">Claim Denied — AI Denial Analysis</p>
+                      <p className="text-xs text-red-700 mt-1 leading-relaxed">
+                        Denied claims cost time and money for everyone. Our AI agent analyzes the denial,
+                        cross-references clinical evidence, and builds a stronger appeal.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* AI Denial Analysis */}
+                <div className="bg-white rounded-lg border border-border overflow-hidden">
+                  <div className="px-5 py-3 border-b border-border bg-purple-50">
+                    <div className="flex items-center gap-2">
+                      <Sparkles size={14} className="text-purple-600" />
+                      <span className="text-xs font-bold text-purple-800 uppercase tracking-wider">
+                        AI Denial Analysis
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-5">
+                    <div className="space-y-3">
+                      <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Analysis Summary</p>
+                      <div className="space-y-2">
+                        <div className="flex items-start gap-2 bg-surface-container-low rounded-lg p-3">
+                          <span className="px-1.5 py-0.5 text-[9px] font-bold bg-red-100 text-red-700 rounded shrink-0 mt-0.5">DENIAL 1</span>
+                          <div>
+                            <p className="text-sm font-medium text-on-surface">Insufficient documentation of medical necessity</p>
+                            <p className="text-xs text-on-surface-variant mt-0.5">
+                              Appeal strategy: Include {labs.filter((l) => l.flag === 'abnormal' || l.flag === 'critical').length} abnormal lab results
+                              and {(diff.conditions || []).flatMap((c) => c.citations || []).filter(Boolean).length} peer-reviewed citations.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2 bg-surface-container-low rounded-lg p-3">
+                          <span className="px-1.5 py-0.5 text-[9px] font-bold bg-red-100 text-red-700 rounded shrink-0 mt-0.5">DENIAL 2</span>
+                          <div>
+                            <p className="text-sm font-medium text-on-surface">Services not covered under current plan</p>
+                            <p className="text-xs text-on-surface-variant mt-0.5">
+                              Appeal strategy: {uncoveredItems.length} items totaling ${totalUncovered.toFixed(2)} require policy exception
+                              based on {(risk.urgency || 'elevated').toUpperCase()} clinical urgency.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2 bg-surface-container-low rounded-lg p-3">
+                          <span className="px-1.5 py-0.5 text-[9px] font-bold bg-red-100 text-red-700 rounded shrink-0 mt-0.5">DENIAL 3</span>
+                          <div>
+                            <p className="text-sm font-medium text-on-surface">Prior authorization not obtained</p>
+                            <p className="text-xs text-on-surface-variant mt-0.5">
+                              Appeal strategy: Document {(risk.urgency || '') === 'urgent' ? 'emergent circumstances requiring immediate intervention' : 'clinical timeline demonstrating urgency of request'}.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-center pt-2">
+                  <button
+                    onClick={generateAppealLetter}
+                    className="flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-primary-container rounded-lg hover:bg-primary transition-colors shadow-md"
+                  >
+                    <Scale size={16} />
+                    Generate Appeal Letter
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ===== STEP 4: APPEAL GENERATED ===== */}
+            {claimStep === 'appeal' && appealGenerated && (
+              <div className="space-y-4">
+                <div className="bg-white rounded-lg border border-border overflow-hidden">
+                  <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-surface-container-low">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle size={14} className="text-green-600" />
+                      <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                        Appeal Letter Generated
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(appealText);
+                          setAppealCopied(true);
+                          setTimeout(() => setAppealCopied(false), 2000);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-on-surface-variant border border-border rounded-lg hover:bg-white transition-colors"
+                      >
+                        <Copy size={12} />
+                        {appealCopied ? 'Copied!' : 'Copy'}
+                      </button>
+                      <button
+                        onClick={() => {
+                          const blob = new Blob([appealText], { type: 'text/plain' });
+                          const url = URL.createObjectURL(blob);
+                          const link = document.createElement('a');
+                          link.href = url;
+                          link.download = `appeal-${patient.name.replace(/\s+/g, '-').toLowerCase()}.txt`;
+                          link.click();
+                          URL.revokeObjectURL(url);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-primary-container rounded-lg hover:bg-primary transition-colors"
+                      >
+                        <Download size={12} />
+                        Download
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-5">
+                    <textarea
+                      value={appealText}
+                      onChange={(e) => setAppealText(e.target.value)}
+                      rows={28}
+                      className="w-full border border-border rounded-lg px-4 py-3 text-sm leading-relaxed text-on-surface font-mono outline-none focus:border-primary-container resize-none"
+                    />
+                  </div>
+
+                  <div className="px-5 pb-5">
+                    <div className="bg-attention-bg rounded-lg p-3">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle size={14} className="text-attention-text mt-0.5 shrink-0" />
+                        <p className="text-xs text-attention-text leading-relaxed">
+                          This appeal letter is AI-generated decision support. The treating physician must review,
+                          edit, and sign before submission to the insurance payer. All clinical claims should be
+                          verified against the patient's medical record.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ===== APPEAL HISTORY ===== */}
+            {appealHistory.length > 0 && (
+              <div className="bg-white rounded-lg border border-border overflow-hidden">
+                <div className="px-5 py-3 border-b border-border bg-surface-container-low">
+                  <div className="flex items-center gap-2">
+                    <History size={14} className="text-on-surface-variant" />
+                    <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Appeal History</span>
+                  </div>
+                </div>
+                <div className="divide-y divide-border">
+                  {appealHistory.map((entry, i) => (
+                    <div key={i} className="flex items-center justify-between px-5 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
+                          <Scale size={14} className="text-purple-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-on-surface">{entry.id}</p>
+                          <p className="text-xs text-on-surface-variant">{entry.condition} · {entry.date}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <p className="text-xs text-on-surface-variant">Disputed</p>
+                          <p className="text-sm font-bold text-red-600">${entry.disputedAmount.toFixed(2)}</p>
+                        </div>
+                        <span className="px-2.5 py-1 text-[10px] font-bold bg-amber-100 text-amber-700 rounded">
+                          {entry.status.toUpperCase()}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

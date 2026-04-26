@@ -2,7 +2,7 @@
 
 > *8 AI agents that parse labs, rank differentials, score risk, and draft clinical notes in seconds. Built for the resident at 3 AM with 14 open charts.*
 
-**Built at [LA Hacks 2025](https://lahacks.com)** · Tracks: *Catalyst for Care* · *Agentverse – Search & Discovery of Agents* · *Augment the Agent* · *Figma Make Challenge*
+**Built at [LA Hacks 2026](https://lahacks.com)** · Tracks: *Catalyst for Care* · *Agentverse – Search & Discovery of Agents* · *Augment the Agent* · *Figma Make Challenge*
 
 > ⚠️ **Disclaimer**: This is a decision-support tool for educational/hackathon purposes only. It does NOT provide definitive diagnoses or prescriptions. All outputs require clinician confirmation.
 
